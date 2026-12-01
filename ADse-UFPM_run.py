@@ -16,6 +16,9 @@ SITE = "Beijing"
 SITE_CONFIG = "Beijing_NSF.csv"
 SCENARIO = "Baseline.csv"
 
+# Management mode: "single" for the rule-based single action, "portfolio" for the budget portfolio.
+MANAGEMENT_MODE = "single"
+
 # Landscape inputs
 USE_LANDSCAPE = True
 BUILD_LANDSCAPE = False
@@ -74,6 +77,8 @@ def main():
     params = model.load_params(parameter_file)
     model.apply_scenario(params, scenario_file)
     config = model.load_site_config(config_file)
+    config["management_mode"] = MANAGEMENT_MODE
+    mode_tag = "Portfolio-" if MANAGEMENT_MODE == "portfolio" else ""
 
     if BUILD_LANDSCAPE:
         if BOUNDARY_FILE is None:
@@ -112,6 +117,7 @@ def main():
         params=params,
         output_dir=str(output_dir),
         landscape=landscape,
+        file_prefix=f"{SITE}-{scenario_name}-{mode_tag}",
     )
 
     social_params = {
@@ -154,7 +160,8 @@ def main():
             n_years=SOBOL_N_YEARS,
             n_reps=SOBOL_N_REPS,
             seed=config.get('seed', 2024),
-            landscape=landscape,
+            # The reported Sobol indices describe the core model without landscape terms.
+            landscape=None,
         )
 
     print("\nDone.")
